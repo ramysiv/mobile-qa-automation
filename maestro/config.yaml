@@ -1,0 +1,21 @@
+# Maestro workspace configuration.
+# Run everything:      maestro test maestro
+# Smoke only:          maestro test --include-tags=smoke maestro
+# Regression only:     maestro test --include-tags=regression maestro
+#
+# Tags are declared in each flow's header (see maestro/flows/*.yaml).
+# Reusable subflows in maestro/subflows/ are intentionally NOT part of `flows`
+# so they only ever run when called through `runFlow`.
+flows:
+  - flows/*
+
+includeTags:
+  - smoke
+  - regression
+
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - Login with valid and invalid credentials
+    - Checkout smoke - add to cart and reach checkout
+    - Deep link navigation

@@ -1,0 +1,26 @@
+appId: com.saucelabs.mydemoapp.rn
+name: Deep link navigation
+tags:
+  - regression
+---
+# Deep link scheme registered by the app: mydemoapprn://<route>
+# (routes defined in the app's src/navigation/Linking.ts)
+- launchApp:
+    clearState: true
+- assertVisible: Products
+
+# Cart (empty) via deep link.
+- openLink: mydemoapprn://cart
+- assertVisible: No Items
+
+# Login screen via deep link.
+- openLink: mydemoapprn://login
+- assertVisible: Usernames
+
+# Back to the catalog via deep link.
+- openLink: mydemoapprn://store-overview
+- assertVisible: Products
+
+# Product details (id 1 = Sauce Labs Backpack).
+- openLink: mydemoapprn://product-details/1
+- assertVisible: Product Highlights

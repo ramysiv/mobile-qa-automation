@@ -1,0 +1,42 @@
+# Reusable subflow: log in as the standard demo user from a clean app state.
+# Credentials are overridable: `env: { LOGIN_USER: ..., LOGIN_PASSWORD: ... }` from the caller.
+appId: com.saucelabs.mydemoapp.rn
+env:
+  LOGIN_USER: bob@example.com
+  LOGIN_PASSWORD: '10203040'
+---
+- launchApp:
+    clearState: true
+- assertVisible: Products
+# Android exposes a header menu button; iOS uses the tab bar.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: open menu
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: tab bar option menu
+- runFlow:
+    file: tap-test-id.yaml
+    env:
+      TEST_ID: menu item log in
+- runFlow:
+    file: tap-test-id.yaml
+    env:
+      TEST_ID: Username input field
+- inputText: ${LOGIN_USER}
+- runFlow:
+    file: tap-test-id.yaml
+    env:
+      TEST_ID: Password input field
+- inputText: ${LOGIN_PASSWORD}
+- hideKeyboard
+- runFlow:
+    file: tap-test-id.yaml
+    env:
+      TEST_ID: Login button
+- assertVisible: Products

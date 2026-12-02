@@ -1,0 +1,10 @@
+node_modules/
+reports/
+allure-results/
+logs/
+*.log
+.env
+apps/*
+!apps/README.md
+.DS_Store
+*.zip

@@ -1,0 +1,24 @@
+# Cross-platform tap helper for SauceLabs MyDemoApp (React Native).
+#
+# The app exposes its test ids differently per platform (see src/config/TestProperties.ts upstream):
+#   Android -> accessibilityLabel (content-desc)  => matched by Maestro `text`
+#   iOS     -> testID (accessibilityIdentifier)   => matched by Maestro `id`
+#
+# Usage:
+#   - runFlow:
+#       file: ../subflows/tap-test-id.yaml
+#       env:
+#         TEST_ID: Login button
+appId: com.saucelabs.mydemoapp.rn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${TEST_ID}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: ${TEST_ID}

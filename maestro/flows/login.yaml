@@ -1,0 +1,58 @@
+appId: com.saucelabs.mydemoapp.rn
+name: Login with valid and invalid credentials
+tags:
+  - smoke
+  - regression
+---
+- launchApp:
+    clearState: true
+- assertVisible: Products
+
+# Open the login screen (Android: header menu button, iOS: tab bar).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: open menu
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: tab bar option menu
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: menu item log in
+
+# Negative path: the locked-out demo user must be rejected with a clear message.
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Username input field
+- inputText: alice@example.com
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Password input field
+- inputText: '10203040'
+- hideKeyboard
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Login button
+- assertVisible: Sorry, this user has been locked out.
+
+# Happy path: replace the credentials with the standard user and land on the catalog.
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Username input field
+- eraseText: 30
+- inputText: bob@example.com
+- hideKeyboard
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Login button
+- assertVisible: Products

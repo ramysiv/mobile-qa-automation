@@ -1,0 +1,41 @@
+appId: com.saucelabs.mydemoapp.rn
+name: Checkout smoke - add to cart and reach checkout
+tags:
+  - smoke
+---
+# 1. Authenticate through the shared subflow (clears state + logs in as bob@example.com).
+- runFlow: ../subflows/login-standard.yaml
+
+# 2. Pick a product and add it to the cart.
+- tapOn: Sauce Labs Backpack
+- assertVisible: Product Highlights
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Add To Cart button
+
+# 3. The cart badge must show exactly one item.
+#    Android: header cart button badge. iOS: cart tab badge.
+- assertVisible: '1'
+
+# 4. Open the cart and proceed to checkout.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: cart badge
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: tab bar option cart
+- assertVisible: My Cart
+- assertVisible: Sauce Labs Backpack
+- runFlow:
+    file: ../subflows/tap-test-id.yaml
+    env:
+      TEST_ID: Proceed To Checkout button
+
+# 5. Logged-in users skip the login screen and land on the shipping address step.
+- assertVisible: Enter a shipping address
